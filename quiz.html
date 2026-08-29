@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课程题目自测</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa;
+    color: #333;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  header {
+    background: #4a6cf7;
+    color: #fff;
+    padding: 20px 0;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  header h1 { font-size: 24px; font-weight: 600; }
+  header p { font-size: 14px; opacity: 0.9; margin-top: 4px; }
+  .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e0e6ed;
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 10px 20px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-size: 15px;
+    color: #666;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: #4a6cf7; }
+  .tab.active { color: #4a6cf7; border-bottom-color: #4a6cf7; font-weight: 600; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .card h2 { font-size: 18px; margin-bottom: 14px; color: #444; }
+  .btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: #4a6cf7; color: #fff; }
+  .btn-primary:hover { background: #3b5de7; }
+  .btn-danger { background: #ef4444; color: #fff; }
+  .btn-danger:hover { background: #dc2626; }
+  .btn-secondary { background: #e5e7eb; color: #374151; }
+  .btn-secondary:hover { background: #d1d5db; }
+  .btn-sm { padding: 5px 10px; font-size: 13px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: #555;
+    font-weight: 500;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: #4a6cf7;
+    box-shadow: 0 0 0 3px rgba(74,108,247,0.15);
+  }
+  .option-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .option-row input[type="text"] { flex: 1; }
+  .option-row .remove-option {
+    background: none;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 0 4px;
+  }
+  .answer-label { font-size: 13px; color: #666; margin-bottom: 4px; }
+  .answer-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .answer-choice {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .course-group-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #4a6cf7;
+    margin: 16px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed #d0d7e2;
+  }
+  .question-list-item {
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .question-list-item .q-info { flex: 1; min-width: 0; }
+  .question-list-item .q-type {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    margin-right: 6px;
+    margin-bottom: 4px;
+  }
+  .type-truefalse { background: #fef3c7; color: #92400e; }
+  .type-single { background: #dbeafe; color: #1e40af; }
+  .type-multiple { background: #dcfce7; color: #166534; }
+  .type-fill { background: #f3e8ff; color: #6b21a8; }
+  .question-list-item .q-text { font-size: 14px; word-break: break-all; }
+  .question-list-item .q-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .empty-tip { text-align: center; color: #9ca3af; padding: 30px 0; font-size: 14px; }
+  .quiz-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .quiz-controls input[type="number"] { width: 100px; }
+  .quiz-controls select { width: auto; min-width: 140px; }
+  .quiz-area { max-width: 700px; margin: 0 auto; }
+  .quiz-question {
+    background: #fff;
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .quiz-question .q-num { color: #4a6cf7; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .quiz-question .q-title { font-size: 16px; margin-bottom: 14px; }
+  .quiz-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .quiz-option:hover { border-color: #4a6cf7; background: #f0f4ff; }
+  .quiz-option.selected { border-color: #4a6cf7; background: #e8edff; }
+  .quiz-option input { cursor: pointer; }
+  .quiz-fill-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  .quiz-fill-input:focus {
+    outline: none;
+    border-color: #4a6cf7;
+    box-shadow: 0 0 0 3px rgba(74,108,247,0.15);
+  }
+  .quiz-submit-wrap { text-align: center; margin: 20px 0; }
+  .result-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    text-align: center;
+  }
+  .result-card .score { font-size: 36px; font-weight: 700; color: #4a6cf7; }
+  .result-card .score-label { font-size: 14px; color: #666; }
+  .result-detail {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .result-detail .item {
+    padding: 12px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .result-detail .item:last-child { border-bottom: none; }
+  .result-detail .item.correct { border-left: 4px solid #10b981; }
+  .result-detail .item.wrong { border-left: 4px solid #ef4444; }
+  .result-detail .item .status { font-weight: 600; }
+  .result-detail .item.correct .status { color: #10b981; }
+  .result-detail .item.wrong .status { color: #ef4444; }
+  .result-detail .item .ans { font-size: 13px; color: #666; margin-top: 4px; }
+  .ai-analysis {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: #f0f4ff;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #374151;
+    white-space: pre-wrap;
+  }
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .toast.show { opacity: 1; }
+  .toast.error { background: #ef4444; }
+  .toast.success { background: #10b981; }
+  .help-content { font-size: 14px; line-height: 1.8; }
+  .help-content h3 { font-size: 16px; margin: 14px 0 6px; color: #4a6cf7; }
+  .help-content code {
+    background: #f0f4ff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+  }
+  .help-content pre {
+    background: #f8f9fb;
+    padding: 12px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 13px;
+    margin: 8px 0;
+  }
+  .hidden { display: none !important; }
+  textarea#importJson { font-family: Consolas, monospace; font-size: 13px; min-height: 140px; }
+  .api-status { font-size: 13px; padding: 4px 8px; border-radius: 4px; }
+  .api-status.ok { background: #dcfce7; color: #166534; }
+  .api-status.off { background: #f3f4f6; color: #6b7280; }
+</style>
+</head>
+<body>
+<header>
+  <h1>课程题目自测</h1>
+  <p>课后复习 · 随机抽题 · 自动评分 · AI 解析</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" data-tab="quiz">开始考试</button>
+    <button class="tab" data-tab="manage">题库管理</button>
+    <button class="tab" data-tab="api">AI 设置</button>
+    <button class="tab" data-tab="help">使用说明</button>
+  </div>
+
+  <!-- 考试面板 -->
+  <div class="panel active" id="panel-quiz">
+    <div class="card">
+      <h2>随机抽题</h2>
+      <div class="quiz-controls">
+        <label for="quizCourse">课程：</label>
+        <select id="quizCourse"></select>
+        <label for="quizCount">题目数量：</label>
+        <input type="number" id="quizCount" min="1" value="5">
+        <button class="btn btn-primary" id="startQuizBtn">开始随机出题</button>
+        <span id="bankInfo" style="font-size:13px;color:#666;"></span>
+      </div>
+    </div>
+    <div id="quizContainer"></div>
+  </div>
+
+  <!-- 题库管理面板 -->
+  <div class="panel" id="panel-manage">
+    <div class="card">
+      <h2>导入题库（JSON）</h2>
+      <p style="font-size:13px;color:#666;margin-bottom:8px;">将题库 JSON 粘贴到下方文本框，点击"导入"即可批量添加（不会删除已有题目）。</p>
+      <textarea id="importJson" placeholder='[&#10;  {&#10;    "type": "single",&#10;    "course": "高等数学",&#10;    "question": "题目内容",&#10;    "options": ["选项A", "选项B", "选项C"],&#10;    "answer": 0&#10;  }&#10;]'></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="importBtn">导入</button>
+        <button class="btn btn-secondary" id="exportBtn">导出当前题库</button>
+        <button class="btn btn-danger" id="clearAllBtn">清空题库</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>AI 自动出题</h2>
+      <p style="font-size:13px;color:#666;margin-bottom:12px;">配置大模型 API 后，可让 AI 自动生成题目并加入题库。请先在「AI 设置」面板完成 API 配置。</p>
+      <div class="form-group">
+        <label>题目类别</label>
+        <select id="aiGenCategory">
+          <option value="计算机基础">计算机基础</option>
+          <option value="科学知识">科学知识</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>生成数量（1-20题）</label>
+        <input type="number" id="aiGenCount" min="1" max="20" value="5">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="aiGenBtn">AI 生成题目</button>
+      </div>
+      <div id="aiGenStatus" style="margin-top:10px;font-size:13px;"></div>
+      <div id="aiGenPreview" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="formTitle">添加题目</h2>
+      <div class="form-group">
+        <label>课程分类</label>
+        <input type="text" id="formCourse" list="courseList" placeholder="如：高等数学、大学英语（留空为通用）">
+        <datalist id="courseList"></datalist>
+      </div>
+      <div class="form-group">
+        <label>题目类型</label>
+        <select id="formType">
+          <option value="truefalse">判断题</option>
+          <option value="single">单选题</option>
+          <option value="multiple">多选题</option>
+          <option value="fill">填空题</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>题目内容</label>
+        <textarea id="formQuestion" placeholder="请输入题目内容（填空题可在题干中用下划线表示空位，如：水的化学式是____）"></textarea>
+      </div>
+      <div class="form-group" id="optionsGroup">
+        <label>选项</label>
+        <div id="optionsList"></div>
+        <button class="btn btn-secondary btn-sm" id="addOptionBtn" type="button">+ 添加选项</button>
+      </div>
+      <div class="form-group" id="answerGroup">
+        <label id="answerGroupLabel">正确答案</label>
+        <div class="answer-label" id="answerLabel">请选择正确答案</div>
+        <div class="answer-choices" id="answerChoices"></div>
+        <div id="fillAnswersArea" class="hidden">
+          <p style="font-size:13px;color:#666;margin-bottom:6px;">每行一个可接受的答案（学生回答匹配其中任意一个即算正确，不区分大小写和首尾空格）</p>
+          <textarea id="fillAnswersInput" rows="4" placeholder="如：&#10;H2O&#10;H₂O"></textarea>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" id="saveQuestionBtn">保存题目</button>
+        <button class="btn btn-secondary" id="cancelEditBtn" style="display:none;">取消编辑</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>题目列表（<span id="questionCount">0</span> 题）</h2>
+      <div id="questionList"></div>
+    </div>
+  </div>
+
+  <!-- AI 设置面板 -->
+  <div class="panel" id="panel-api">
+    <div class="card">
+      <h2>大模型 API 设置（可选）</h2>
+      <p style="font-size:13px;color:#666;margin-bottom:12px;">
+        配置后可在交卷后点击「AI 解析」按钮获取题目讲解。本功能为可选，不配置不影响正常使用。
+        数据仅保存在你本地浏览器中，不会上传到任何第三方服务器（除你配置的 API 提供商外）。
+      </p>
+      <div id="apiStatus" style="margin-bottom:12px;"></div>
+      <div class="form-group">
+        <label>API 接口地址（Endpoint）</label>
+        <input type="text" id="apiEndpoint" placeholder="如：https://openrouter.ai/api/v1/chat/completions">
+        <div style="margin-top:6px;font-size:13px;color:#888;">
+          快捷填充：
+          <a href="#" class="api-preset" data-endpoint="https://openrouter.ai/api/v1/chat/completions" data-model="openai/gpt-4o-mini">OpenRouter</a> ·
+          <a href="#" class="api-preset" data-endpoint="https://api.openai.com/v1/chat/completions" data-model="gpt-4o-mini">OpenAI</a> ·
+          <a href="#" class="api-preset" data-endpoint="https://api.deepseek.com/v1/chat/completions" data-model="deepseek-chat">DeepSeek</a> ·
+          <a href="#" class="api-preset" data-endpoint="http://localhost:11434/v1/chat/completions" data-model="qwen2.5:7b">Ollama</a>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>API Key</label>
+        <input type="password" id="apiKey" placeholder="sk-...（Ollama 本地模型可留空）">
+      </div>
+      <div class="form-group">
+        <label>模型名称</label>
+        <input type="text" id="apiModel" placeholder="如：openai/gpt-4o-mini（OpenRouter 需带服务商前缀）">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="saveApiBtn">保存设置</button>
+        <button class="btn btn-secondary" id="testApiBtn">测试连接</button>
+        <button class="btn btn-secondary" id="clearApiBtn">清除设置</button>
+      </div>
+      <div id="testResult" style="margin-top:10px;font-size:13px;"></div>
+      <div style="margin-top:16px;padding:12px;background:#f8f9fb;border-radius:6px;font-size:13px;color:#666;">
+        <strong>使用提示：</strong><br>
+        1. 支持任何兼容 OpenAI Chat Completions 格式的 API 服务。<br>
+        2. 调用时浏览器可能因跨域（CORS）限制被拦截，建议使用支持 CORS 的 API 服务。<br>
+        3. 每次解析会消耗你 API 的 token 额度，请酌情使用。
+      </div>
+    </div>
+  </div>
+
+  <!-- 使用说明面板 -->
+  <div class="panel" id="panel-help">
+    <div class="card help-content">
+      <h2>使用说明</h2>
+      <h3>1. 添加题目</h3>
+      <p>切换到"题库管理"面板，可手动添加判断题、单选题、多选题、填空题。每道题可指定课程分类。也可通过 JSON 批量导入题库。</p>
+      <h3>2. JSON 题库格式</h3>
+      <p>题库为 JSON 数组，每道题是一个对象，字段说明：</p>
+      <pre>[
+  {
+    "type": "truefalse",      // truefalse=判断题 single=单选 multiple=多选 fill=填空
+    "course": "通用",          // 课程分类，可选
+    "question": "水的化学式是H2O。",
+    "options": ["正确", "错误"], // 判断题固定为此两项
+    "answer": 0                // 单选/判断为选项索引（从0开始）
+  },
+  {
+    "type": "single",
+    "course": "大学英语",
+    "question": "Choose the correct word: He ___ to school every day.",
+    "options": ["go", "goes", "going", "went"],
+    "answer": 1
+  },
+  {
+    "type": "multiple",
+    "course": "计算机基础",
+    "question": "以下哪些是编程语言？",
+    "options": ["Python", "HTML", "Java", "CSS"],
+    "answer": [0, 2]          // 多选为索引数组
+  },
+  {
+    "type": "fill",           // 填空题
+    "course": "高等数学",
+    "question": "水的化学式是____。",
+    "answer": ["H2O", "H₂O"]   // 填空为可接受答案数组，匹配任一即正确
+  }
+]</pre>
+      <h3>3. 开始考试</h3>
+      <p>在"开始考试"面板选择课程、输入题目数量，点击"开始随机出题"，系统会从该课程（或全部课程）随机抽取指定数目的题目。作答完成后点击"交卷"即可查看每题对错与总分。</p>
+      <h3>4. 课程分类</h3>
+      <p>题目可按课程分类。考试时可选择只考某一课程的题目，或选择"全部课程"混合出题。题库列表会按课程分组显示。</p>
+      <h3>5. 填空题</h3>
+      <p>填空题在题库管理中类型选择"填空题"，答案填写多个可接受答案（每行一个）。学生作答时输入文本，系统不区分大小写和首尾空格，匹配任一可接受答案即正确。</p>
+      <h3>6. AI 解析（可选）</h3>
+      <p>在"AI 设置"面板配置大模型 API（兼容 OpenAI 格式），交卷后每题旁会出现"AI 解析"按钮，点击即可获取该题的讲解。不配置则不显示此按钮。</p>
+      <h3>7. 数据存储</h3>
+      <p>所有题目数据和 API 设置均保存在浏览器本地（localStorage），无需联网、无需数据库。清除浏览器数据会丢失题库，请定期使用"导出当前题库"备份。</p>
+      <h3>8. 评分规则</h3>
+      <p>判断题、单选题：选中正确即得分。多选题：必须完全选对（漏选、多选均不得分）。填空题：答案匹配任一可接受答案即正确。每题分值相同，总分 = 得分题数 / 总题数 × 100。</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  var STORAGE_KEY = 'course_quiz_bank';
+  var API_KEY = 'course_quiz_api_settings';
+  var bank = [];
+  var editingId = null;
+  var optionCount = 0;
+  var apiSettings = null;
+
+  // ========== 工具函数 ==========
+  function $(id) { return document.getElementById(id); }
+
+  function showToast(msg, type) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (type ? ' ' + type : '');
+    setTimeout(function() { t.className = 'toast'; }, 2500);
+  }
+
+  function escapeHtml(s) {
+    var div = document.createElement('div');
+    div.textContent = s;
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function loadBank() {
+    try {
+      var data = localStorage.getItem(STORAGE_KEY);
+      bank = data ? JSON.parse(data) : [];
+    } catch(e) { bank = []; }
+    // 数据迁移：旧数据补 course 字段
+    bank.forEach(function(q) {
+      if (!q.course) q.course = '通用';
+    });
+  }
+
+  function saveBank() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(bank));
+    renderQuestionList();
+    updateBankInfo();
+    updateCourseSelects();
+  }
+
+  function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function typeLabel(t) {
+    if (t === 'truefalse') return '判断题';
+    if (t === 'single') return '单选题';
+    if (t === 'multiple') return '多选题';
+    if (t === 'fill') return '填空题';
+    return '未知';
+  }
+
+  function typeClass(t) {
+    return 'type-' + t;
+  }
+
+  function getCourses() {
+    var set = {};
+    bank.forEach(function(q) { if (q.course) set[q.course] = true; });
+    return Object.keys(set).sort();
+  }
+
+  // ========== Tab 切换 ==========
+  document.querySelectorAll('.tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+      document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('active'); });
+      tab.classList.add('active');
+      $('panel-' + tab.dataset.tab).classList.add('active');
+      if (tab.dataset.tab === 'api') renderApiSettings();
+    });
+  });
+
+  // ========== 题库管理：渲染列表（按课程分组） ==========
+  function renderQuestionList() {
+    $('questionCount').textContent = bank.length;
+    var list = $('questionList');
+    if (bank.length === 0) {
+      list.innerHTML = '<div class="empty-tip">题库暂无题目，请添加或导入</div>';
+      return;
+    }
+    var html = '';
+    var courses = getCourses();
+    courses.forEach(function(course) {
+      var items = bank.filter(function(q) { return q.course === course; });
+      html += '<div class="course-group-title">' + escapeHtml(course) + '（' + items.length + ' 题）</div>';
+      items.forEach(function(q) {
+        html += renderQuestionItem(q);
+      });
+    });
+    list.innerHTML = html;
+  }
+
+  function renderQuestionItem(q) {
+    var ansText;
+    if (q.type === 'fill') {
+      ansText = (q.answer || []).join(' / ');
+    } else if (q.type === 'multiple') {
+      ansText = q.answer.map(function(i) { return String.fromCharCode(65 + i); }).join('、');
+    } else {
+      ansText = String.fromCharCode(65 + q.answer);
+    }
+    return '<div class="question-list-item">' +
+      '<div class="q-info">' +
+        '<span class="q-type ' + typeClass(q.type) + '">' + typeLabel(q.type) + '</span>' +
+        '<span class="q-text">' + escapeHtml(q.question) + '</span>' +
+        '<div style="font-size:12px;color:#999;margin-top:4px;">答案：' + escapeHtml(ansText) + '</div>' +
+      '</div>' +
+      '<div class="q-actions">' +
+        '<button class="btn btn-secondary btn-sm" onclick="editQuestion(\'' + q.id + '\')">编辑</button>' +
+        '<button class="btn btn-danger btn-sm" onclick="deleteQuestion(\'' + q.id + '\')">删除</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  window.deleteQuestion = function(id) {
+    if (!confirm('确定删除这道题吗？')) return;
+    bank = bank.filter(function(q) { return q.id !== id; });
+    saveBank();
+    showToast('已删除', 'success');
+  };
+
+  window.editQuestion = function(id) {
+    var q = bank.find(function(x) { return x.id === id; });
+    if (!q) return;
+    editingId = id;
+    $('formTitle').textContent = '编辑题目';
+    $('cancelEditBtn').style.display = 'inline-block';
+    $('formCourse').value = q.course || '';
+    $('formType').value = q.type;
+    $('formType').disabled = false;
+    $('formQuestion').value = q.question;
+    buildOptionsUI(q.options || [], q.answer);
+    if (q.type === 'fill') {
+      $('fillAnswersInput').value = (q.answer || []).join('\n');
+    }
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  };
+
+  // ========== 题库管理：表单 ==========
+  $('formType').addEventListener('change', function() {
+    var type = this.value;
+    var opts;
+    if (type === 'truefalse') opts = ['正确', '错误'];
+    else if (type === 'fill') opts = [];
+    else opts = ['', ''];
+    buildOptionsUI(opts, type === 'truefalse' ? 0 : (type === 'fill' ? [] : []));
+  });
+
+  function buildOptionsUI(options, answer) {
+    var type = $('formType').value;
+    var list = $('optionsList');
+    var choices = $('answerChoices');
+    var fillArea = $('fillAnswersArea');
+    optionCount = options.length;
+    list.innerHTML = '';
+    choices.innerHTML = '';
+
+    if (type === 'truefalse') {
+      $('optionsGroup').classList.add('hidden');
+      fillArea.classList.add('hidden');
+      $('answerGroupLabel').textContent = '正确答案';
+      $('answerLabel').classList.remove('hidden');
+      choices.classList.remove('hidden');
+    } else if (type === 'fill') {
+      $('optionsGroup').classList.add('hidden');
+      $('answerGroupLabel').textContent = '参考答案';
+      $('answerLabel').classList.add('hidden');
+      choices.classList.add('hidden');
+      fillArea.classList.remove('hidden');
+      return;
+    } else {
+      $('optionsGroup').classList.remove('hidden');
+      fillArea.classList.add('hidden');
+      $('answerGroupLabel').textContent = '正确答案';
+      $('answerLabel').classList.remove('hidden');
+      choices.classList.remove('hidden');
+      options.forEach(function(opt, idx) {
+        var row = document.createElement('div');
+        row.className = 'option-row';
+        row.innerHTML = '<span style="font-size:13px;color:#666;">' + String.fromCharCode(65 + idx) + '.</span>' +
+          '<input type="text" value="' + escapeHtml(opt) + '" data-idx="' + idx + '">' +
+          '<button type="button" class="remove-option" data-idx="' + idx + '">×</button>';
+        list.appendChild(row);
+      });
+    }
+
+    // build answer choices
+    var currentOptions = type === 'truefalse' ? ['正确', '错误'] : options;
+    currentOptions.forEach(function(opt, idx) {
+      var label = document.createElement('label');
+      label.className = 'answer-choice';
+      var input = document.createElement('input');
+      input.type = type === 'multiple' ? 'checkbox' : 'radio';
+      input.name = 'answerChoice';
+      input.value = idx;
+      if (type === 'multiple') {
+        if (Array.isArray(answer) && answer.indexOf(idx) !== -1) input.checked = true;
+      } else {
+        if (answer === idx) input.checked = true;
+      }
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(String.fromCharCode(65 + idx) + '.' + (opt || '选项' + (idx + 1))));
+      choices.appendChild(label);
+    });
+
+    // re-bind remove
+    list.querySelectorAll('.remove-option').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        if (list.children.length <= 2) { showToast('至少保留2个选项', 'error'); return; }
+        var i = parseInt(this.dataset.idx);
+        var opts = [];
+        list.querySelectorAll('input[type="text"]').forEach(function(inp) { opts.push(inp.value); });
+        opts.splice(i, 1);
+        buildOptionsUI(opts, []);
+      });
+    });
+  }
+
+  $('addOptionBtn').addEventListener('click', function() {
+    var type = $('formType').value;
+    if (type === 'truefalse' || type === 'fill') return;
+    var opts = [];
+    $('optionsList').querySelectorAll('input[type="text"]').forEach(function(inp) { opts.push(inp.value); });
+    opts.push('');
+    buildOptionsUI(opts, []);
+  });
+
+  $('saveQuestionBtn').addEventListener('click', function() {
+    var type = $('formType').value;
+    var course = $('formCourse').value.trim() || '通用';
+    var question = $('formQuestion').value.trim();
+    if (!question) { showToast('请输入题目内容', 'error'); return; }
+
+    var options, answer;
+    if (type === 'truefalse') {
+      options = ['正确', '错误'];
+      var checked = document.querySelector('input[name="answerChoice"]:checked');
+      if (!checked) { showToast('请选择正确答案', 'error'); return; }
+      answer = parseInt(checked.value);
+    } else if (type === 'fill') {
+      options = [];
+      var raw = $('fillAnswersInput').value;
+      answer = raw.split('\n').map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; });
+      if (answer.length === 0) { showToast('请至少填写一个参考答案', 'error'); return; }
+    } else {
+      options = [];
+      var inputs = $('optionsList').querySelectorAll('input[type="text"]');
+      inputs.forEach(function(inp) { options.push(inp.value.trim()); });
+      if (options.some(function(o) { return !o; })) { showToast('选项不能为空', 'error'); return; }
+      if (options.length < 2) { showToast('至少需要2个选项', 'error'); return; }
+
+      if (type === 'multiple') {
+        answer = [];
+        document.querySelectorAll('input[name="answerChoice"]:checked').forEach(function(inp) {
+          answer.push(parseInt(inp.value));
+        });
+        if (answer.length === 0) { showToast('请选择至少一个正确答案', 'error'); return; }
+      } else {
+        var checkedSingle = document.querySelector('input[name="answerChoice"]:checked');
+        if (!checkedSingle) { showToast('请选择正确答案', 'error'); return; }
+        answer = parseInt(checkedSingle.value);
+      }
+    }
+
+    if (editingId) {
+      var q = bank.find(function(x) { return x.id === editingId; });
+      if (q) {
+        q.type = type; q.course = course; q.question = question; q.options = options; q.answer = answer;
+      }
+      showToast('已更新', 'success');
+    } else {
+      bank.push({ id: genId(), type: type, course: course, question: question, options: options, answer: answer });
+      showToast('已添加', 'success');
+    }
+    saveBank();
+    resetForm();
+  });
+
+  $('cancelEditBtn').addEventListener('click', resetForm);
+
+  function resetForm() {
+    editingId = null;
+    $('formTitle').textContent = '添加题目';
+    $('cancelEditBtn').style.display = 'none';
+    $('formType').disabled = false;
+    $('formCourse').value = '';
+    $('formType').value = 'truefalse';
+    $('formQuestion').value = '';
+    $('fillAnswersInput').value = '';
+    buildOptionsUI(['正确', '错误'], 0);
+  }
+
+  // ========== 题库管理：导入/导出/清空 ==========
+  $('importBtn').addEventListener('click', function() {
+    var text = $('importJson').value.trim();
+    if (!text) { showToast('请粘贴 JSON 内容', 'error'); return; }
+    var data;
+    try { data = JSON.parse(text); } catch(e) { showToast('JSON 格式错误', 'error'); return; }
+    if (!Array.isArray(data)) { showToast('JSON 必须是数组格式', 'error'); return; }
+
+    var added = 0, skipped = 0;
+    data.forEach(function(item) {
+      if (!item.type || !item.question || item.answer === undefined) { skipped++; return; }
+      if (['truefalse','single','multiple','fill'].indexOf(item.type) === -1) { skipped++; return; }
+      var ans = item.answer;
+      if (item.type === 'fill') {
+        if (!Array.isArray(ans)) { skipped++; return; }
+        ans = ans.map(String);
+      } else if (item.type === 'multiple') {
+        if (!Array.isArray(ans)) { skipped++; return; }
+        ans = ans.map(Number);
+      } else {
+        ans = parseInt(ans);
+        if (isNaN(ans)) { skipped++; return; }
+      }
+      var opts = item.options ? item.options.map(String) : [];
+      bank.push({
+        id: genId(),
+        type: item.type,
+        course: item.course ? String(item.course) : '通用',
+        question: String(item.question),
+        options: opts,
+        answer: ans
+      });
+      added++;
+    });
+    saveBank();
+    $('importJson').value = '';
+    showToast('导入完成：成功 ' + added + ' 题，跳过 ' + skipped + ' 题', added > 0 ? 'success' : 'error');
+  });
+
+  $('exportBtn').addEventListener('click', function() {
+    if (bank.length === 0) { showToast('题库为空', 'error'); return; }
+    var blob = new Blob([JSON.stringify(bank, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'quiz_bank.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('已导出', 'success');
+  });
+
+  $('clearAllBtn').addEventListener('click', function() {
+    if (bank.length === 0) { showToast('题库已为空', 'error'); return; }
+    if (!confirm('确定清空所有题目吗？此操作不可恢复！')) return;
+    bank = [];
+    saveBank();
+    showToast('已清空', 'success');
+  });
+
+  // ========== 课程选择器更新 ==========
+  function updateCourseSelects() {
+    var courses = getCourses();
+    // 考试面板课程筛选
+    var quizSel = $('quizCourse');
+    var current = quizSel.value;
+    quizSel.innerHTML = '<option value="__all__">全部课程</option>';
+    courses.forEach(function(c) {
+      quizSel.innerHTML += '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+    });
+    if (current && (current === '__all__' || courses.indexOf(current) !== -1)) {
+      quizSel.value = current;
+    }
+    // 表单 datalist
+    var dl = $('courseList');
+    dl.innerHTML = '';
+    courses.forEach(function(c) {
+      var opt = document.createElement('option');
+      opt.value = c;
+      dl.appendChild(opt);
+    });
+  }
+
+  // ========== 考试 ==========
+  var currentQuiz = null;
+
+  function updateBankInfo() {
+    var sel = $('quizCourse').value;
+    var pool = sel === '__all__' ? bank : bank.filter(function(q) { return q.course === sel; });
+    $('bankInfo').textContent = '当前题库共 ' + pool.length + ' 题';
+  }
+
+  $('quizCourse').addEventListener('change', updateBankInfo);
+
+  $('startQuizBtn').addEventListener('click', function() {
+    var sel = $('quizCourse').value;
+    var pool = sel === '__all__' ? bank : bank.filter(function(q) { return q.course === sel; });
+    if (pool.length === 0) { showToast('该课程题库为空，请先添加题目', 'error'); return; }
+    var count = parseInt($('quizCount').value);
+    if (!count || count < 1) { showToast('请输入有效的题目数量', 'error'); return; }
+    if (count > pool.length) { showToast('该课程只有 ' + pool.length + ' 题，无法抽取 ' + count + ' 题', 'error'); return; }
+
+    var picked = shuffle(pool).slice(0, count);
+    currentQuiz = picked.map(function(q) {
+      return { q: q, userAnswer: null };
+    });
+    renderQuiz();
+    $('quizContainer').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  function renderQuiz() {
+    var container = $('quizContainer');
+    if (!currentQuiz) { container.innerHTML = ''; return; }
+    var html = '<div class="quiz-area">';
+    currentQuiz.forEach(function(item, idx) {
+      var q = item.q;
+      html += '<div class="quiz-question">' +
+        '<div class="q-num">第 ' + (idx + 1) + ' 题（' + escapeHtml(q.course) + ' · ' + typeLabel(q.type) + '）</div>' +
+        '<div class="q-title">' + escapeHtml(q.question) + '</div>';
+      if (q.type === 'fill') {
+        html += '<input type="text" class="quiz-fill-input" name="q' + idx + '" placeholder="请输入你的答案" value="' +
+          (item.userAnswer !== null ? escapeHtml(item.userAnswer) : '') +
+          '" oninput="onFillAnswerChange(' + idx + ', this)">';
+      } else {
+        q.options.forEach(function(opt, oi) {
+          var letter = String.fromCharCode(65 + oi);
+          var inputType = q.type === 'multiple' ? 'checkbox' : 'radio';
+          var checked = '';
+          if (q.type === 'multiple') {
+            if (item.userAnswer && item.userAnswer.indexOf(oi) !== -1) checked = 'checked';
+          } else {
+            if (item.userAnswer === oi) checked = 'checked';
+          }
+          html += '<label class="quiz-option' + (checked ? ' selected' : '') + '">' +
+            '<input type="' + inputType + '" name="q' + idx + '" value="' + oi + '" ' + checked +
+            ' onchange="onAnswerChange(' + idx + ', this)">' +
+            '<span>' + letter + '. ' + escapeHtml(opt) + '</span>' +
+          '</label>';
+        });
+      }
+      html += '</div>';
+    });
+    html += '<div class="quiz-submit-wrap">' +
+      '<button class="btn btn-primary" id="submitQuizBtn">交卷</button>' +
+      '<button class="btn btn-secondary" id="cancelQuizBtn" style="margin-left:8px;">取消</button>' +
+    '</div>';
+    html += '</div>';
+    container.innerHTML = html;
+
+    $('submitQuizBtn').addEventListener('click', submitQuiz);
+    $('cancelQuizBtn').addEventListener('click', function() {
+      currentQuiz = null;
+      renderQuiz();
+    });
+  }
+
+  window.onAnswerChange = function(qIdx, input) {
+    var item = currentQuiz[qIdx];
+    var q = item.q;
+    if (q.type === 'multiple') {
+      if (!item.userAnswer) item.userAnswer = [];
+      if (input.checked) {
+        if (item.userAnswer.indexOf(parseInt(input.value)) === -1) item.userAnswer.push(parseInt(input.value));
+      } else {
+        item.userAnswer = item.userAnswer.filter(function(v) { return v !== parseInt(input.value); });
+      }
+      item.userAnswer.sort(function(a,b){return a-b;});
+    } else {
+      item.userAnswer = parseInt(input.value);
+    }
+    var label = input.parentElement;
+    if (input.type === 'radio') {
+      label.parentElement.querySelectorAll('.quiz-option').forEach(function(l) { l.classList.remove('selected'); });
+    }
+    if (input.checked) label.classList.add('selected');
+    else label.classList.remove('selected');
+  };
+
+  window.onFillAnswerChange = function(qIdx, input) {
+    var item = currentQuiz[qIdx];
+    item.userAnswer = input.value;
+  };
+
+  function submitQuiz() {
+    if (!currentQuiz) return;
+    var unanswered = currentQuiz.filter(function(item) {
+      if (item.userAnswer === null) return true;
+      if (typeof item.userAnswer === 'string' && item.userAnswer.trim() === '') return true;
+      if (Array.isArray(item.userAnswer) && item.userAnswer.length === 0) return true;
+      return false;
+    });
+    if (unanswered.length > 0) {
+      if (!confirm('还有 ' + unanswered.length + ' 题未作答，确定交卷吗？')) return;
+    }
+
+    var correctCount = 0;
+    currentQuiz.forEach(function(item) {
+      var isCorrect = checkAnswer(item.q, item.userAnswer);
+      item.isCorrect = isCorrect;
+      if (isCorrect) correctCount++;
+    });
+    var total = currentQuiz.length;
+    var score = Math.round((correctCount / total) * 100);
+    renderResult(correctCount, total, score);
+  }
+
+  function checkAnswer(q, userAns) {
+    if (userAns === null) return false;
+    if (q.type === 'fill') {
+      if (typeof userAns !== 'string') return false;
+      var ua = userAns.trim().toLowerCase();
+      if (!ua) return false;
+      return (q.answer || []).some(function(a) {
+        return String(a).trim().toLowerCase() === ua;
+      });
+    }
+    if (q.type === 'multiple') {
+      if (!Array.isArray(userAns) || userAns.length !== q.answer.length) return false;
+      var ua = userAns.slice().sort(function(a,b){return a-b;});
+      var ca = q.answer.slice().sort(function(a,b){return a-b;});
+      return ua.every(function(v,i){return v === ca[i];});
+    } else {
+      return userAns === q.answer;
+    }
+  }
+
+  function renderResult(correctCount, total, score) {
+    var container = $('quizContainer');
+    var html = '<div class="quiz-area">';
+    html += '<div class="result-card">' +
+      '<div class="score">' + score + '</div>' +
+      '<div class="score-label">总分（满分100）· 答对 ' + correctCount + ' / ' + total + ' 题</div>' +
+      '<div style="margin-top:14px;">' +
+        '<button class="btn btn-primary" id="retryBtn">再考一次</button>' +
+        '<button class="btn btn-secondary" id="newQuizBtn" style="margin-left:8px;">换一批题</button>' +
+      '</div>' +
+    '</div>';
+    html += '<div class="result-detail"><h2 style="font-size:16px;margin-bottom:10px;">答题详情</h2>';
+    currentQuiz.forEach(function(item, idx) {
+      var q = item.q;
+      var userText, correctText;
+      if (q.type === 'fill') {
+        userText = (typeof item.userAnswer === 'string' && item.userAnswer.trim()) ? escapeHtml(item.userAnswer) : '未作答';
+        correctText = escapeHtml((q.answer || []).join(' / '));
+      } else if (q.type === 'multiple') {
+        userText = item.userAnswer && item.userAnswer.length ? item.userAnswer.map(function(i){return String.fromCharCode(65+i);}).join('、') : '未作答';
+        correctText = q.answer.map(function(i){return String.fromCharCode(65+i);}).join('、');
+      } else {
+        userText = item.userAnswer !== null ? String.fromCharCode(65 + item.userAnswer) : '未作答';
+        correctText = String.fromCharCode(65 + q.answer);
+      }
+      html += '<div class="item ' + (item.isCorrect ? 'correct' : 'wrong') + '" id="resultItem-' + idx + '">' +
+        '<div><span class="status">' + (item.isCorrect ? '✓ 正确' : '✗ 错误') + '</span> ' +
+        '<span style="font-weight:500;">第 ' + (idx+1) + ' 题：' + escapeHtml(q.question) + '</span></div>' +
+        '<div class="ans">你的答案：' + userText + ' ｜ 正确答案：' + correctText + '</div>';
+      if (apiSettings && apiSettings.endpoint && apiSettings.model) {
+        html += '<div style="margin-top:6px;">' +
+          '<button class="btn btn-secondary btn-sm" onclick="askAI(' + idx + ')">AI 解析</button>' +
+          '<span id="aiStatus-' + idx + '" style="font-size:12px;color:#888;margin-left:6px;"></span>' +
+        '</div>' +
+        '<div id="aiResult-' + idx + '"></div>';
+      }
+      html += '</div>';
+    });
+    html += '</div></div>';
+    container.innerHTML = html;
+
+    $('retryBtn').addEventListener('click', function() {
+      currentQuiz.forEach(function(item) { item.userAnswer = null; });
+      renderQuiz();
+    });
+    $('newQuizBtn').addEventListener('click', function() {
+      currentQuiz = null;
+      renderQuiz();
+      $('quizCount').focus();
+    });
+  }
+
+  window.askAI = function(idx) {
+    var item = currentQuiz[idx];
+    var q = item.q;
+    var statusEl = $('aiStatus-' + idx);
+    var resultEl = $('aiResult-' + idx);
+    statusEl.textContent = '解析中...';
+    resultEl.innerHTML = '';
+
+    var prompt = '请解析以下题目，指出正确答案并简要说明理由（用中文回答）。\n\n';
+    prompt += '【题目类型】' + typeLabel(q.type) + '\n';
+    prompt += '【题目内容】' + q.question + '\n';
+    if (q.type !== 'fill') {
+      prompt += '【选项】\n';
+      q.options.forEach(function(opt, i) {
+        prompt += String.fromCharCode(65 + i) + '. ' + opt + '\n';
+      });
+    }
+    prompt += '【正确答案】';
+    if (q.type === 'fill') {
+      prompt += (q.answer || []).join(' 或 ');
+    } else if (q.type === 'multiple') {
+      prompt += q.answer.map(function(i){return String.fromCharCode(65+i);}).join('、');
+    } else {
+      prompt += String.fromCharCode(65 + q.answer);
+    }
+    prompt += '\n【我的答案】';
+    if (item.userAnswer === null) prompt += '未作答';
+    else if (q.type === 'fill') prompt += item.userAnswer;
+    else if (q.type === 'multiple') prompt += (item.userAnswer || []).map(function(i){return String.fromCharCode(65+i);}).join('、');
+    else prompt += String.fromCharCode(65 + item.userAnswer);
+    prompt += '\n\n请给出解析。';
+
+    var headers = { 'Content-Type': 'application/json' };
+    if (apiSettings.apiKey) headers['Authorization'] = 'Bearer ' + apiSettings.apiKey;
+    fetch(apiSettings.endpoint, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({
+        model: apiSettings.model,
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.3
+      })
+    }).then(function(resp) {
+      if (!resp.ok) {
+        return resp.text().then(function(body) {
+          var msg = 'HTTP ' + resp.status;
+          try {
+            var j = JSON.parse(body);
+            if (j.error && j.error.message) msg += '：' + j.error.message;
+            else if (j.message) msg += '：' + j.message;
+            else if (j.detail) msg += '：' + (typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail));
+            else msg += '：' + body.slice(0, 200);
+          } catch(e) {
+            msg += '：' + body.slice(0, 200);
+          }
+          throw new Error(msg);
+        });
+      }
+      return resp.json();
+    }).then(function(data) {
+      var content = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
+      if (!content) throw new Error('API 返回内容为空，请检查模型名称是否正确');
+      statusEl.textContent = '解析完成';
+      statusEl.style.color = '#10b981';
+      resultEl.innerHTML = '<div class="ai-analysis">' + escapeHtml(content) + '</div>';
+    }).catch(function(err) {
+      console.error('AI解析失败详情:', err);
+      var tip = '';
+      if (err.message.indexOf('Failed to fetch') !== -1 || err.message.indexOf('NetworkError') !== -1) {
+        tip = '（常见原因：跨域CORS限制、endpoint地址错误、网络不通）';
+      }
+      statusEl.textContent = '解析失败：' + err.message + tip;
+      statusEl.style.color = '#ef4444';
+    });
+  };
+
+  // ========== AI 设置 ==========
+  function loadApiSettings() {
+    try {
+      var data = localStorage.getItem(API_KEY);
+      apiSettings = data ? JSON.parse(data) : null;
+    } catch(e) { apiSettings = null; }
+  }
+
+  function renderApiSettings() {
+    $('apiEndpoint').value = apiSettings ? (apiSettings.endpoint || '') : '';
+    $('apiKey').value = apiSettings ? (apiSettings.apiKey || '') : '';
+    $('apiModel').value = apiSettings ? (apiSettings.model || '') : '';
+    var status = $('apiStatus');
+    if (apiSettings && apiSettings.endpoint && apiSettings.model) {
+      status.className = 'api-status ok';
+      status.textContent = '✓ API 已配置';
+    } else {
+      status.className = 'api-status off';
+      status.textContent = '○ API 未配置（解析功能不可用）';
+    }
+  }
+
+  $('saveApiBtn').addEventListener('click', function() {
+    var endpoint = $('apiEndpoint').value.trim();
+    var apiKey = $('apiKey').value.trim();
+    var model = $('apiModel').value.trim();
+    if (!endpoint || !model) { showToast('请填写 API 地址和模型名称', 'error'); return; }
+    apiSettings = { endpoint: endpoint, apiKey: apiKey, model: model };
+    localStorage.setItem(API_KEY, JSON.stringify(apiSettings));
+    renderApiSettings();
+    showToast('API 设置已保存', 'success');
+  });
+
+  $('clearApiBtn').addEventListener('click', function() {
+    if (!confirm('确定清除 API 设置吗？')) return;
+    apiSettings = null;
+    localStorage.removeItem(API_KEY);
+    renderApiSettings();
+    $('testResult').innerHTML = '';
+    showToast('已清除', 'success');
+  });
+
+  // 快捷填充 API 服务商预设
+  document.querySelectorAll('.api-preset').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      $('apiEndpoint').value = this.dataset.endpoint;
+      $('apiModel').value = this.dataset.model;
+      showToast('已填充 ' + this.textContent + ' 预设，请填入 API Key', 'success');
+    });
+  });
+
+  // 测试连接
+  $('testApiBtn').addEventListener('click', function() {
+    var endpoint = $('apiEndpoint').value.trim();
+    var apiKey = $('apiKey').value.trim();
+    var model = $('apiModel').value.trim();
+    var resultEl = $('testResult');
+    if (!endpoint || !model) {
+      resultEl.innerHTML = '<span style="color:#ef4444;">请先填写 API 地址和模型名称</span>';
+      return;
+    }
+    resultEl.innerHTML = '<span style="color:#666;">正在测试连接...</span>';
+    var headers = { 'Content-Type': 'application/json' };
+    if (apiKey) headers['Authorization'] = 'Bearer ' + apiKey;
+    fetch(endpoint, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({
+        model: model,
+        messages: [{ role: 'user', content: '说"连接成功"四个字' }],
+        max_tokens: 20,
+        temperature: 0.3
+      })
+    }).then(function(resp) {
+      if (!resp.ok) {
+        return resp.text().then(function(body) {
+          var msg = 'HTTP ' + resp.status;
+          try {
+            var j = JSON.parse(body);
+            if (j.error && j.error.message) msg += '：' + j.error.message;
+            else if (j.message) msg += '：' + j.message;
+            else msg += '：' + body.slice(0, 200);
+          } catch(e) { msg += '：' + body.slice(0, 200); }
+          throw new Error(msg);
+        });
+      }
+      return resp.json();
+    }).then(function(data) {
+      var content = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
+      resultEl.innerHTML = '<span style="color:#10b981;">✓ 连接成功！模型返回：' + escapeHtml(content || '(空)') + '</span>';
+    }).catch(function(err) {
+      console.error('API测试失败:', err);
+      var tip = '';
+      if (err.message.indexOf('Failed to fetch') !== -1 || err.message.indexOf('NetworkError') !== -1) {
+        tip = '<br>常见原因：跨域CORS限制、endpoint地址错误、网络不通。<br>建议：OpenRouter 支持浏览器跨域，请确认地址为 https://openrouter.ai/api/v1/chat/completions';
+      }
+      resultEl.innerHTML = '<span style="color:#ef4444;">✗ 连接失败：' + escapeHtml(err.message) + tip + '</span>';
+    });
+  });
+
+  // ========== AI 自动出题 ==========
+  var aiGeneratedPreview = [];
+
+  function buildGenPrompt(category, count) {
+    return '你是一位专业的出题老师，请为"' + category + '"类别生成 ' + count + ' 道题目。\n\n' +
+      '要求：\n' +
+      '1. 题目类型需混合使用：判断题(truefalse)、单选题(single)、多选题(multiple)、填空题(fill)\n' +
+      '2. 每道题必须包含以下字段：\n' +
+      '   - type: 题型（truefalse/single/multiple/fill）\n' +
+      '   - question: 题目内容（字符串）\n' +
+      '   - options: 选项数组（判断题固定为["正确","错误"]；填空题为空数组[]；其他题型至少2个选项）\n' +
+      '   - answer: 正确答案（判断题/单选为选项索引数字，从0开始；多选为索引数组如[0,2]；填空为可接受答案数组如["H2O"]）\n' +
+      '3. 只输出 JSON 数组本体，不要包含任何 markdown 代码块标记或额外说明文字\n' +
+      '4. 确保答案正确，选项有迷惑性\n\n' +
+      '严格按以下 JSON 格式输出（这是格式示例，不是题目内容）：\n' +
+      '[\n' +
+      '  {"type":"truefalse","question":"HTTP协议默认端口是80。","options":["正确","错误"],"answer":0},\n' +
+      '  {"type":"single","question":"下列哪个是编程语言？","options":["Python","HTML","CSS","SQL"],"answer":0},\n' +
+      '  {"type":"multiple","question":"以下哪些是操作系统？","options":["Windows","Linux","macOS","Photoshop"],"answer":[0,1,2]},\n' +
+      '  {"type":"fill","question":"水的化学式是____。","options":[],"answer":["H2O","H₂O"]}\n' +
+      ']';
+  }
+
+  function parseAIQuestions(text) {
+    // 第一层：直接 JSON.parse
+    try {
+      var j = JSON.parse(text);
+      if (Array.isArray(j)) return j;
+    } catch(e) {}
+    // 第二层：提取 markdown 代码块中的 JSON
+    var codeMatch = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
+    if (codeMatch) {
+      try {
+        var j2 = JSON.parse(codeMatch[1]);
+        if (Array.isArray(j2)) return j2;
+      } catch(e) {}
+    }
+    // 第三层：提取方括号内的内容
+    var bracketMatch = text.match(/\[[\s\S]*\]/);
+    if (bracketMatch) {
+      try {
+        var j3 = JSON.parse(bracketMatch[0]);
+        if (Array.isArray(j3)) return j3;
+      } catch(e) {}
+    }
+    // 第四层：逐个提取花括号对象
+    var objMatches = text.match(/\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g);
+    if (objMatches && objMatches.length > 0) {
+      var arr = [];
+      var allOk = true;
+      objMatches.forEach(function(s) {
+        try { arr.push(JSON.parse(s)); } catch(e) { allOk = false; }
+      });
+      if (arr.length > 0) return arr;
+    }
+    throw new Error('无法解析 AI 返回的内容，请重试');
+  }
+
+  function validateQuestion(q) {
+    if (!q || typeof q !== 'object') return false;
+    if (['truefalse','single','multiple','fill'].indexOf(q.type) === -1) return false;
+    if (!q.question || typeof q.question !== 'string' || !q.question.trim()) return false;
+    if (q.type === 'truefalse') {
+      q.options = ['正确', '错误'];
+      q.answer = parseInt(q.answer);
+      if (isNaN(q.answer) || q.answer < 0 || q.answer > 1) return false;
+    } else if (q.type === 'fill') {
+      q.options = [];
+      if (!Array.isArray(q.answer) || q.answer.length === 0) return false;
+      q.answer = q.answer.map(String).filter(function(s){ return s.trim(); });
+      if (q.answer.length === 0) return false;
+    } else if (q.type === 'multiple') {
+      if (!Array.isArray(q.options) || q.options.length < 2) return false;
+      if (!Array.isArray(q.answer) || q.answer.length === 0) return false;
+      q.answer = q.answer.map(Number);
+      if (q.answer.some(function(i){ return isNaN(i) || i < 0 || i >= q.options.length; })) return false;
+    } else {
+      if (!Array.isArray(q.options) || q.options.length < 2) return false;
+      q.answer = parseInt(q.answer);
+      if (isNaN(q.answer) || q.answer < 0 || q.answer >= q.options.length) return false;
+    }
+    return true;
+  }
+
+  function renderAIGenPreview() {
+    var previewEl = $('aiGenPreview');
+    if (aiGeneratedPreview.length === 0) { previewEl.innerHTML = ''; return; }
+    var html = '<div style="border:1px solid #e5e7eb;border-radius:6px;padding:12px;background:#fafbfc;">';
+    html += '<div style="font-weight:600;margin-bottom:8px;color:#4a6cf7;">预览（共 ' + aiGeneratedPreview.length + ' 题）</div>';
+    aiGeneratedPreview.forEach(function(q, idx) {
+      var ansText;
+      if (q.type === 'fill') ansText = q.answer.join(' / ');
+      else if (q.type === 'multiple') ansText = q.answer.map(function(i){return String.fromCharCode(65+i);}).join('、');
+      else ansText = String.fromCharCode(65 + q.answer);
+      html += '<div style="padding:8px 0;border-bottom:1px dashed #eee;font-size:13px;">' +
+        '<span class="q-type ' + typeClass(q.type) + '">' + typeLabel(q.type) + '</span> ' +
+        escapeHtml(q.question) + '<br>' +
+        '<span style="color:#888;">答案：' + escapeHtml(ansText) + '</span>' +
+      '</div>';
+    });
+    html += '<div style="margin-top:10px;display:flex;gap:8px;">' +
+      '<button class="btn btn-primary btn-sm" id="confirmImportBtn">确认导入题库</button>' +
+      '<button class="btn btn-secondary btn-sm" id="cancelPreviewBtn">取消</button>' +
+    '</div></div>';
+    previewEl.innerHTML = html;
+    $('confirmImportBtn').addEventListener('click', function() {
+      var course = $('aiGenCategory').value;
+      var importedCount = aiGeneratedPreview.length;
+      aiGeneratedPreview.forEach(function(q) {
+        bank.push({
+          id: genId(),
+          type: q.type,
+          course: course,
+          question: q.question,
+          options: q.options,
+          answer: q.answer
+        });
+      });
+      saveBank();
+      aiGeneratedPreview = [];
+      renderAIGenPreview();
+      $('aiGenStatus').innerHTML = '<span style="color:#10b981;">✓ 成功导入 ' + importedCount + ' 题到题库</span>';
+      showToast('已导入 ' + importedCount + ' 题', 'success');
+    });
+    $('cancelPreviewBtn').addEventListener('click', function() {
+      aiGeneratedPreview = [];
+      renderAIGenPreview();
+      $('aiGenStatus').innerHTML = '';
+    });
+  }
+
+  $('aiGenBtn').addEventListener('click', function() {
+    if (!apiSettings || !apiSettings.endpoint || !apiSettings.model) {
+      $('aiGenStatus').innerHTML = '<span style="color:#ef4444;">请先在「AI 设置」面板配置大模型 API</span>';
+      return;
+    }
+    var category = $('aiGenCategory').value;
+    var count = parseInt($('aiGenCount').value);
+    if (!count || count < 1 || count > 20) {
+      $('aiGenStatus').innerHTML = '<span style="color:#ef4444;">请输入 1-20 之间的题目数量</span>';
+      return;
+    }
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = '生成中...';
+    $('aiGenStatus').innerHTML = '<span style="color:#666;">正在调用 AI 生成题目，请稍候...</span>';
+    $('aiGenPreview').innerHTML = '';
+
+    var prompt = buildGenPrompt(category, count);
+    var headers = { 'Content-Type': 'application/json' };
+    if (apiSettings.apiKey) headers['Authorization'] = 'Bearer ' + apiSettings.apiKey;
+    fetch(apiSettings.endpoint, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({
+        model: apiSettings.model,
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.7,
+        max_tokens: 4096
+      })
+    }).then(function(resp) {
+      if (!resp.ok) {
+        return resp.text().then(function(body) {
+          var msg = 'HTTP ' + resp.status;
+          try {
+            var j = JSON.parse(body);
+            if (j.error && j.error.message) msg += '：' + j.error.message;
+            else if (j.message) msg += '：' + j.message;
+            else msg += '：' + body.slice(0, 200);
+          } catch(e) { msg += '：' + body.slice(0, 200); }
+          throw new Error(msg);
+        });
+      }
+      return resp.json();
+    }).then(function(data) {
+      var content = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
+      if (!content) throw new Error('API 返回内容为空');
+      var parsed = parseAIQuestions(content);
+      var valid = [];
+      parsed.forEach(function(q) {
+        if (validateQuestion(q)) valid.push(q);
+      });
+      if (valid.length === 0) throw new Error('AI 生成的题目格式全部不符合要求，请重试');
+      aiGeneratedPreview = valid;
+      $('aiGenStatus').innerHTML = '<span style="color:#10b981;">✓ 成功生成 ' + valid.length + ' 道题目（已过滤 ' + (parsed.length - valid.length) + ' 道无效题），请预览确认</span>';
+      renderAIGenPreview();
+    }).catch(function(err) {
+      console.error('AI出题失败:', err);
+      $('aiGenStatus').innerHTML = '<span style="color:#ef4444;">✗ 生成失败：' + escapeHtml(err.message) + '</span>';
+    }).then(function() {
+      btn.disabled = false;
+      btn.textContent = 'AI 生成题目';
+    });
+  });
+
+  // ========== 初始化 ==========
+  var DEFAULT_BANK = [
+    // ==================== 计算机基础 50题 ====================
+    // 判断题 10题
+    { id: 'c1', type: 'truefalse', course: '计算机基础', question: 'HTTP 协议默认端口是 80。', options: ['正确', '错误'], answer: 0 },
+    { id: 'c2', type: 'truefalse', course: '计算机基础', question: 'CPU 是计算机的中央处理器。', options: ['正确', '错误'], answer: 0 },
+    { id: 'c3', type: 'truefalse', course: '计算机基础', question: '1KB 等于 1000 字节。', options: ['正确', '错误'], answer: 1 },
+    { id: 'c4', type: 'truefalse', course: '计算机基础', question: 'Python 是一种编译型语言。', options: ['正确', '错误'], answer: 1 },
+    { id: 'c5', type: 'truefalse', course: '计算机基础', question: 'IPv6 地址长度是 128 位。', options: ['正确', '错误'], answer: 0 },
+    { id: 'c6', type: 'truefalse', course: '计算机基础', question: 'HTTPS 使用的默认端口是 443。', options: ['正确', '错误'], answer: 0 },
+    { id: 'c7', type: 'truefalse', course: '计算机基础', question: '硬盘属于计算机的内存储器。', options: ['正确', '错误'], answer: 1 },
+    { id: 'c8', type: 'truefalse', course: '计算机基础', question: 'JavaScript 是 Java 语言的一个子集。', options: ['正确', '错误'], answer: 1 },
+    { id: 'c9', type: 'truefalse', course: '计算机基础', question: 'SQL 用于操作和管理关系型数据库。', options: ['正确', '错误'], answer: 0 },
+    { id: 'c10', type: 'truefalse', course: '计算机基础', question: '路由器工作在 OSI 模型的网络层。', options: ['正确', '错误'], answer: 0 },
+    // 单选题 20题
+    { id: 'c11', type: 'single', course: '计算机基础', question: '下列哪个不是 JavaScript 的基本数据类型？', options: ['String', 'Number', 'Array', 'Boolean'], answer: 2 },
+    { id: 'c12', type: 'single', course: '计算机基础', question: '下列哪个不是编程语言？', options: ['Python', 'Java', 'HTML', 'C++'], answer: 2 },
+    { id: 'c13', type: 'single', course: '计算机基础', question: '二进制数 1010 转换为十进制是？', options: ['8', '10', '12', '16'], answer: 1 },
+    { id: 'c14', type: 'single', course: '计算机基础', question: '计算机的核心部件是？', options: ['内存', 'CPU', '硬盘', '显卡'], answer: 1 },
+    { id: 'c15', type: 'single', course: '计算机基础', question: '下列哪个是面向对象编程语言？', options: ['C', 'Java', 'HTML', 'SQL'], answer: 1 },
+    { id: 'c16', type: 'single', course: '计算机基础', question: 'HTTP 状态码 404 表示？', options: ['请求成功', '资源未找到', '服务器错误', '重定向'], answer: 1 },
+    { id: 'c17', type: 'single', course: '计算机基础', question: '下列哪个不是操作系统？', options: ['Windows', 'Linux', 'MySQL', 'macOS'], answer: 2 },
+    { id: 'c18', type: 'single', course: '计算机基础', question: '数据库中用于查询数据的 SQL 关键字是？', options: ['INSERT', 'UPDATE', 'SELECT', 'DELETE'], answer: 2 },
+    { id: 'c19', type: 'single', course: '计算机基础', question: '下列哪个 IP 地址是私有地址？', options: ['8.8.8.8', '192.168.1.1', '1.1.1.1', '114.114.114.114'], answer: 1 },
+    { id: 'c20', type: 'single', course: '计算机基础', question: 'RAM 的中文名称是？', options: ['只读存储器', '随机存取存储器', '高速缓存', '虚拟内存'], answer: 1 },
+    { id: 'c21', type: 'single', course: '计算机基础', question: '下列哪个是版本控制工具？', options: ['Git', 'Docker', 'Nginx', 'Redis'], answer: 0 },
+    { id: 'c22', type: 'single', course: '计算机基础', question: 'CSS 中用于设置文字颜色的属性是？', options: ['background-color', 'color', 'font-color', 'text-color'], answer: 1 },
+    { id: 'c23', type: 'single', course: '计算机基础', question: '下列哪个不是 HTTP 请求方法？', options: ['GET', 'POST', 'SEND', 'DELETE'], answer: 2 },
+    { id: 'c24', type: 'single', course: '计算机基础', question: '一个字节包含多少个二进制位？', options: ['4', '8', '16', '32'], answer: 1 },
+    { id: 'c25', type: 'single', course: '计算机基础', question: '下列哪个是关系型数据库？', options: ['MongoDB', 'Redis', 'MySQL', 'Elasticsearch'], answer: 2 },
+    { id: 'c26', type: 'single', course: '计算机基础', question: 'URL 的全称是？', options: ['统一资源定位符', '网络地址', '域名系统', '超文本协议'], answer: 0 },
+    { id: 'c27', type: 'single', course: '计算机基础', question: '下列哪个不是计算机病毒的特征？', options: ['传染性', '潜伏性', '可见性', '破坏性'], answer: 2 },
+    { id: 'c28', type: 'single', course: '计算机基础', question: 'Python 中用于定义函数的关键字是？', options: ['function', 'func', 'def', 'define'], answer: 2 },
+    { id: 'c29', type: 'single', course: '计算机基础', question: '下列哪个存储介质读写速度最快？', options: ['硬盘', '内存', 'U盘', '光盘'], answer: 1 },
+    { id: 'c30', type: 'single', course: '计算机基础', question: 'HTML 中用于创建超链接的标签是？', options: ['<link>', '<a>', '<href>', '<url>'], answer: 1 },
+    // 多选题 10题
+    { id: 'c31', type: 'multiple', course: '计算机基础', question: '以下哪些是编程语言？', options: ['Python', 'HTML', 'Java', 'CSS'], answer: [0, 2] },
+    { id: 'c32', type: 'multiple', course: '计算机基础', question: '下列哪些属于前端开发技术？', options: ['HTML', 'CSS', 'JavaScript', 'MySQL'], answer: [0, 1, 2] },
+    { id: 'c33', type: 'multiple', course: '计算机基础', question: '以下哪些是操作系统？', options: ['Windows', 'Linux', 'macOS', 'Photoshop'], answer: [0, 1, 2] },
+    { id: 'c34', type: 'multiple', course: '计算机基础', question: '下列哪些是关系型数据库？', options: ['MySQL', 'PostgreSQL', 'Oracle', 'MongoDB'], answer: [0, 1, 2] },
+    { id: 'c35', type: 'multiple', course: '计算机基础', question: '以下哪些属于网络协议？', options: ['HTTP', 'FTP', 'TCP', 'HTML'], answer: [0, 1, 2] },
+    { id: 'c36', type: 'multiple', course: '计算机基础', question: '下列哪些是 Python 的内置数据结构？', options: ['列表', '字典', '元组', '数组'], answer: [0, 1, 2] },
+    { id: 'c37', type: 'multiple', course: '计算机基础', question: '以下哪些属于计算机硬件？', options: ['CPU', '内存', '硬盘', '操作系统'], answer: [0, 1, 2] },
+    { id: 'c38', type: 'multiple', course: '计算机基础', question: '下列哪些是 Git 的常用操作？', options: ['commit', 'push', 'pull', 'merge'], answer: [0, 1, 2, 3] },
+    { id: 'c39', type: 'multiple', course: '计算机基础', question: '以下哪些属于 HTTP 状态码？', options: ['200', '301', '404', '500'], answer: [0, 1, 2, 3] },
+    { id: 'c40', type: 'multiple', course: '计算机基础', question: '下列哪些属于软件开发阶段？', options: ['需求分析', '编码', '测试', '部署'], answer: [0, 1, 2, 3] },
+    // 填空题 10题
+    { id: 'c41', type: 'fill', course: '计算机基础', question: 'HTTP 默认端口是____。', options: [], answer: ['80'] },
+    { id: 'c42', type: 'fill', course: '计算机基础', question: '一个字节等于____位。', options: [], answer: ['8'] },
+    { id: 'c43', type: 'fill', course: '计算机基础', question: '二进制数 1010 转换为十进制是____。', options: [], answer: ['10'] },
+    { id: 'c44', type: 'fill', course: '计算机基础', question: 'CPU 的中文全称是____。', options: [], answer: ['中央处理器'] },
+    { id: 'c45', type: 'fill', course: '计算机基础', question: 'SQL 中用于查询数据的关键字是____。', options: [], answer: ['SELECT', 'select'] },
+    { id: 'c46', type: 'fill', course: '计算机基础', question: 'HTML 中超链接标签是____。', options: [], answer: ['a', '<a>', '<a>标签'] },
+    { id: 'c47', type: 'fill', course: '计算机基础', question: 'Python 中定义函数的关键字是____。', options: [], answer: ['def'] },
+    { id: 'c48', type: 'fill', course: '计算机基础', question: 'HTTPS 默认端口是____。', options: [], answer: ['443'] },
+    { id: 'c49', type: 'fill', course: '计算机基础', question: '1KB = ____字节。', options: [], answer: ['1024'] },
+    { id: 'c50', type: 'fill', course: '计算机基础', question: 'IP 地址分为 IPv4 和____。', options: [], answer: ['IPv6', 'ipv6'] },
+
+    // ==================== 科学知识 50题 ====================
+    // 判断题 10题
+    { id: 's1', type: 'truefalse', course: '科学知识', question: '水的化学式是 H2O。', options: ['正确', '错误'], answer: 0 },
+    { id: 's2', type: 'truefalse', course: '科学知识', question: '地球是太阳系中最大的行星。', options: ['正确', '错误'], answer: 1 },
+    { id: 's3', type: 'truefalse', course: '科学知识', question: '光在真空中的传播速度约为30万千米/秒。', options: ['正确', '错误'], answer: 0 },
+    { id: 's4', type: 'truefalse', course: '科学知识', question: '声音可以在真空中传播。', options: ['正确', '错误'], answer: 1 },
+    { id: 's5', type: 'truefalse', course: '科学知识', question: '人体最大的器官是皮肤。', options: ['正确', '错误'], answer: 0 },
+    { id: 's6', type: 'truefalse', course: '科学知识', question: '氧气约占地球大气的21%。', options: ['正确', '错误'], answer: 0 },
+    { id: 's7', type: 'truefalse', course: '科学知识', question: '金刚石是自然界中最硬的物质。', options: ['正确', '错误'], answer: 0 },
+    { id: 's8', type: 'truefalse', course: '科学知识', question: '月球是地球的天然卫星。', options: ['正确', '错误'], answer: 0 },
+    { id: 's9', type: 'truefalse', course: '科学知识', question: '冰的密度比水大，所以冰会沉入水底。', options: ['正确', '错误'], answer: 1 },
+    { id: 's10', type: 'truefalse', course: '科学知识', question: 'DNA 是双螺旋结构。', options: ['正确', '错误'], answer: 0 },
+    // 单选题 20题
+    { id: 's11', type: 'single', course: '科学知识', question: '水的化学式是？', options: ['CO2', 'H2O', 'O2', 'NaCl'], answer: 1 },
+    { id: 's12', type: 'single', course: '科学知识', question: '地球的天然卫星是？', options: ['太阳', '月球', '火星', '金星'], answer: 1 },
+    { id: 's13', type: 'single', course: '科学知识', question: '光在真空中的传播速度约为？', options: ['3万千米/秒', '30万千米/秒', '300万千米/秒', '3000万千米/秒'], answer: 1 },
+    { id: 's14', type: 'single', course: '科学知识', question: '人体含量最多的元素是？', options: ['碳', '氢', '氧', '氮'], answer: 2 },
+    { id: 's15', type: 'single', course: '科学知识', question: '下列哪种动物是哺乳动物？', options: ['鳄鱼', '鲸鱼', '鲨鱼', '企鹅'], answer: 1 },
+    { id: 's16', type: 'single', course: '科学知识', question: '地球自转一周需要多长时间？', options: ['12小时', '24小时', '365天', '30天'], answer: 1 },
+    { id: 's17', type: 'single', course: '科学知识', question: '下列哪个不是化学元素？', options: ['氢', '氧', '空气', '碳'], answer: 2 },
+    { id: 's18', type: 'single', course: '科学知识', question: '万有引力定律的发现者是？', options: ['爱因斯坦', '牛顿', '伽利略', '哥白尼'], answer: 1 },
+    { id: 's19', type: 'single', course: '科学知识', question: '标准大气压下水的沸点是？', options: ['90℃', '100℃', '110℃', '120℃'], answer: 1 },
+    { id: 's20', type: 'single', course: '科学知识', question: '下列哪种物质导电性最好？', options: ['铜', '铁', '银', '铝'], answer: 2 },
+    { id: 's21', type: 'single', course: '科学知识', question: '太阳系中最大的行星是？', options: ['地球', '火星', '木星', '土星'], answer: 2 },
+    { id: 's22', type: 'single', course: '科学知识', question: '人体最大的器官是？', options: ['心脏', '肝脏', '皮肤', '大脑'], answer: 2 },
+    { id: 's23', type: 'single', course: '科学知识', question: '植物光合作用产生的气体是？', options: ['二氧化碳', '氧气', '氮气', '氢气'], answer: 1 },
+    { id: 's24', type: 'single', course: '科学知识', question: '声音不能在哪种介质中传播？', options: ['空气', '水', '钢铁', '真空'], answer: 3 },
+    { id: 's25', type: 'single', course: '科学知识', question: '下列哪个不是可再生能源？', options: ['太阳能', '风能', '煤炭', '水能'], answer: 2 },
+    { id: 's26', type: 'single', course: '科学知识', question: '水的密度约为？', options: ['0.5g/cm³', '1g/cm³', '2g/cm³', '10g/cm³'], answer: 1 },
+    { id: 's27', type: 'single', course: '科学知识', question: '下列哪种动物属于冷血动物？', options: ['狗', '猫', '蛇', '鸟'], answer: 2 },
+    { id: 's28', type: 'single', course: '科学知识', question: 'DNA 的中文全称是？', options: ['核糖核酸', '脱氧核糖核酸', '氨基酸', '蛋白质'], answer: 1 },
+    { id: 's29', type: 'single', course: '科学知识', question: '地球绕太阳公转一周约需？', options: ['30天', '365天', '100天', '24小时'], answer: 1 },
+    { id: 's30', type: 'single', course: '科学知识', question: '下列哪种元素的符号是 Fe？', options: ['铜', '铁', '锌', '铝'], answer: 1 },
+    // 多选题 10题
+    { id: 's31', type: 'multiple', course: '科学知识', question: '下列哪些是可再生能源？', options: ['太阳能', '风能', '水能', '煤炭'], answer: [0, 1, 2] },
+    { id: 's32', type: 'multiple', course: '科学知识', question: '下列哪些是哺乳动物？', options: ['鲸鱼', '蝙蝠', '袋鼠', '鳄鱼'], answer: [0, 1, 2] },
+    { id: 's33', type: 'multiple', course: '科学知识', question: '下列哪些属于化学变化？', options: ['燃烧', '生锈', '消化', '冰融化'], answer: [0, 1, 2] },
+    { id: 's34', type: 'multiple', course: '科学知识', question: '下列哪些是太阳系的行星？', options: ['地球', '火星', '木星', '月球'], answer: [0, 1, 2] },
+    { id: 's35', type: 'multiple', course: '科学知识', question: '下列哪些属于人体器官？', options: ['心脏', '肝脏', '肺', '血液'], answer: [0, 1, 2] },
+    { id: 's36', type: 'multiple', course: '科学知识', question: '下列哪些是导体？', options: ['铜', '铁', '铝', '橡胶'], answer: [0, 1, 2] },
+    { id: 's37', type: 'multiple', course: '科学知识', question: '下列哪些属于新能源？', options: ['太阳能', '风能', '核能', '石油'], answer: [0, 1, 2] },
+    { id: 's38', type: 'multiple', course: '科学知识', question: '下列哪些是温室气体？', options: ['二氧化碳', '甲烷', '水蒸气', '氧气'], answer: [0, 1, 2] },
+    { id: 's39', type: 'multiple', course: '科学知识', question: '下列哪些属于生态系统的组成部分？', options: ['生产者', '消费者', '分解者', '非生物环境'], answer: [0, 1, 2, 3] },
+    { id: 's40', type: 'multiple', course: '科学知识', question: '下列哪些是化学元素？', options: ['氢', '氧', '碳', '空气'], answer: [0, 1, 2] },
+    // 填空题 10题
+    { id: 's41', type: 'fill', course: '科学知识', question: '水的化学式是____。', options: [], answer: ['H2O', 'H₂O'] },
+    { id: 's42', type: 'fill', course: '科学知识', question: '光在真空中的速度约为____万千米/秒。', options: [], answer: ['30'] },
+    { id: 's43', type: 'fill', course: '科学知识', question: '标准大气压下水的沸点是____℃。', options: [], answer: ['100'] },
+    { id: 's44', type: 'fill', course: '科学知识', question: '地球自转一周需要____小时。', options: [], answer: ['24'] },
+    { id: 's45', type: 'fill', course: '科学知识', question: '太阳系中最大的行星是____。', options: [], answer: ['木星'] },
+    { id: 's46', type: 'fill', course: '科学知识', question: '人体最大的器官是____。', options: [], answer: ['皮肤'] },
+    { id: 's47', type: 'fill', course: '科学知识', question: 'DNA 的中文全称是____。', options: [], answer: ['脱氧核糖核酸'] },
+    { id: 's48', type: 'fill', course: '科学知识', question: '氧气约占地球大气的____%。', options: [], answer: ['21'] },
+    { id: 's49', type: 'fill', course: '科学知识', question: '圆周率π约等于____（保留两位小数）。', options: [], answer: ['3.14'] },
+    { id: 's50', type: 'fill', course: '科学知识', question: '地球绕太阳公转一周约为____天。', options: [], answer: ['365'] }
+  ];
+
+  var BANK_VERSION = 'v2';
+  loadBank();
+  var storedVersion = localStorage.getItem(STORAGE_KEY + '_version');
+  if (storedVersion !== BANK_VERSION) {
+    // 版本升级：用新默认题库替换旧默认题，保留用户自定义题目
+    var legacyIds = ['d1','d2','d3','d4','d5','d6','d7','d8','d9','d10','d11','d12'];
+    var customQuestions = bank.filter(function(q) { return legacyIds.indexOf(q.id) === -1; });
+    bank = DEFAULT_BANK.map(function(q) { return Object.assign({}, q); }).concat(customQuestions);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(bank));
+    localStorage.setItem(STORAGE_KEY + '_version', BANK_VERSION);
+  } else if (bank.length === 0) {
+    bank = DEFAULT_BANK.map(function(q) { return Object.assign({}, q); });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(bank));
+  }
+  loadApiSettings();
+  renderQuestionList();
+  updateBankInfo();
+  updateCourseSelects();
+  buildOptionsUI(['正确', '错误'], 0);
+})();
+</script>
+</body>
+</html>
